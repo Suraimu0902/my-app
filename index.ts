@@ -120,7 +120,7 @@ app.get("/api/rooms/:roomId/users", async (req, res) => {
   try {
     const users = await prisma.user.findMany({
       where: { roomId },
-      orderBy: { createdAt: "asc" },
+      orderBy: { id: "asc" },
     });
     res.json(users);
   } catch (error) {
