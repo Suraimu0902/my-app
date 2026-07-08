@@ -1,0 +1,51 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma/client"
+}
+
+model User {
+  id     Int    @id @default(autoincrement())
+  name   String
+  roomId Int?
+  room   Room?   @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  tasks  Task[]  @relation("TaskAssignees")
+}
+
+model Room {
+  id         Int        @id @default(autoincrement())
+  roomName   String     @unique
+  password   String     // 4桁などの入室パスワード
+  createdAt  DateTime   @default(now())
+  users      User[]
+  categories Category[]
+  tasks      Task[]
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String
+  color     String   // CSS用のカラー値 (例: #HEX や HSL)
+  roomId    Int
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  tasks     Task[]
+}
+
+model Task {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  priority    Int      // 1: 最優先, 2: 優先, 3: ゆっくり
+  deadline    DateTime
+  completed   Boolean  @default(false)
+  roomId      Int
+  room        Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  assignees   User[]   @relation("TaskAssignees")
+}
